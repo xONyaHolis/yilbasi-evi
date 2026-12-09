@@ -109,35 +109,51 @@ const $ = id => document.getElementById(id);
 
 const ITEMS = {
   tree:   {n:'Ağaç',      e:'🎄', p:0,  x:270,y:285, max:1, svg:'<rect x="-9" y="55" width="18" height="22" fill="#6b4226"/><path d="M0-175L34-120H20L48-66H30L60-8H42L70 58H-70L-42-8H-60L-30-66H-48L-20-120H-34Z" fill="#2a6f4e"/>'},
-  star:   {n:'Yıldız',    e:'⭐', p:20, x:270,y:110, max:1, svg:'<path d="M0-18L5-6H18L8 3L12 16L0 8L-12 16L-8 3L-18-6H-5Z" fill="#ffd166"/>'},
-  red:    {n:'Kırmızı top',e:'🔴',p:5,  x:258,y:200, max:6, svg:'<rect x="-3" y="-12" width="6" height="5" fill="#ddd"/><circle r="9" fill="#e63946"/><circle cx="-3" cy="-3" r="2.5" fill="#fff8"/>'},
-  gold:   {n:'Altın top', e:'🟡', p:5,  x:288,y:265, max:6, svg:'<rect x="-3" y="-12" width="6" height="5" fill="#ddd"/><circle r="9" fill="#f4b400"/><circle cx="-3" cy="-3" r="2.5" fill="#fff8"/>'},
-  lights: {n:'Işıklar',   e:'💡', p:25, x:180,y:35,  max:2, svg:'<path d="M-90 0Q0 34 90 0" fill="none" stroke="#222" stroke-width="2"/>'+[-70,-35,0,35,70].map((x,i)=>`<circle class="tw" style="animation-delay:${i*.25}s" cx="${x}" cy="${i==2?21:Math.abs(x)==35?18:12}" r="6" fill="${['#ff595e','#ffd166','#6ee7a8','#5ec8ff','#ff9ee5'][i]}"/>`).join('')},
-  sock:   {n:'Çorap',     e:'🧦', p:10, x:75, y:215, max:3, svg:'<path d="M-8-22H10V6Q10 22-6 22Q-20 22-18 10L-8 4Z" fill="#c1121f"/><rect x="-10" y="-26" width="22" height="9" rx="3" fill="#fff"/>'},
-  wreath: {n:'Çelenk',    e:'🎀', p:15, x:180,y:110, max:1, svg:'<circle r="24" fill="none" stroke="#2a6f4e" stroke-width="13"/><path d="M0 20L-15 36V16ZM0 20L15 36V16Z" fill="#c1121f"/>'},
-  gift:   {n:'Hediye',    e:'🎁', p:10, x:230,y:365, max:5, svg:'<rect x="-18" y="-14" width="36" height="30" rx="3" fill="#7b4bd1"/><rect x="-4" y="-14" width="8" height="30" fill="#ffd166"/><rect x="-21" y="-19" width="42" height="9" rx="2" fill="#9a6cf0"/><path d="M0-19Q-18-38-4-20ZM0-19Q18-38 4-20Z" stroke="#ffd166" stroke-width="3" fill="none"/>'},
-  snow:   {n:'Kardan adam',e:'⛄',p:30, x:45, y:335, max:1, svg:'<circle cy="18" r="23" fill="#fff"/><circle cy="-13" r="16" fill="#fff"/><circle cx="-5" cy="-17" r="2"/><circle cx="6" cy="-17" r="2"/><path d="M0-12L16-9L0-7Z" fill="#f77f00"/><rect x="-13" y="-39" width="26" height="13" fill="#222"/><rect x="-18" y="-28" width="36" height="4" fill="#222"/>'},
-  candle: {n:'Mum',       e:'🕯️', p:10, x:105,y:235, max:3, svg:'<rect x="-6" y="-8" width="12" height="28" rx="2" fill="#fff1d6"/><path class="tw" d="M0-26Q10-14 0-9Q-10-14 0-26Z" fill="#ffb703"/>'}
+  star:   {n:'Yıldız',    e:'⭐', p:40, x:270,y:110, max:1, svg:'<path d="M0-18L5-6H18L8 3L12 16L0 8L-12 16L-8 3L-18-6H-5Z" fill="#ffd166"/>'},
+  red:    {n:'Kırmızı top',e:'🔴',p:10,  x:258,y:200, max:6, svg:'<rect x="-3" y="-12" width="6" height="5" fill="#ddd"/><circle r="9" fill="#e63946"/><circle cx="-3" cy="-3" r="2.5" fill="#fff8"/>'},
+  gold:   {n:'Altın top', e:'🟡', p:10,  x:288,y:265, max:6, svg:'<rect x="-3" y="-12" width="6" height="5" fill="#ddd"/><circle r="9" fill="#f4b400"/><circle cx="-3" cy="-3" r="2.5" fill="#fff8"/>'},
+  lights: {n:'Işıklar',   e:'💡', p:45, x:180,y:35,  max:2, svg:'<path d="M-90 0Q0 34 90 0" fill="none" stroke="#222" stroke-width="2"/>'+[-70,-35,0,35,70].map((x,i)=>`<circle class="tw" style="animation-delay:${i*.25}s" cx="${x}" cy="${i==2?21:Math.abs(x)==35?18:12}" r="6" fill="${['#ff595e','#ffd166','#6ee7a8','#5ec8ff','#ff9ee5'][i]}"/>`).join('')},
+  sock:   {n:'Çorap',     e:'🧦', p:20, x:75, y:215, max:3, svg:'<path d="M-8-22H10V6Q10 22-6 22Q-20 22-18 10L-8 4Z" fill="#c1121f"/><rect x="-10" y="-26" width="22" height="9" rx="3" fill="#fff"/>'},
+  wreath: {n:'Çelenk',    e:'🎀', p:35, x:180,y:110, max:1, svg:'<circle r="24" fill="none" stroke="#2a6f4e" stroke-width="13"/><path d="M0 20L-15 36V16ZM0 20L15 36V16Z" fill="#c1121f"/>'},
+  gift:   {n:'Hediye',    e:'🎁', p:25, x:230,y:365, max:5, svg:'<rect x="-18" y="-14" width="36" height="30" rx="3" fill="#7b4bd1"/><rect x="-4" y="-14" width="8" height="30" fill="#ffd166"/><rect x="-21" y="-19" width="42" height="9" rx="2" fill="#9a6cf0"/><path d="M0-19Q-18-38-4-20ZM0-19Q18-38 4-20Z" stroke="#ffd166" stroke-width="3" fill="none"/>'},
+  snow:   {n:'Kardan adam',e:'⛄',p:60, x:45, y:335, max:1, svg:'<circle cy="18" r="23" fill="#fff"/><circle cy="-13" r="16" fill="#fff"/><circle cx="-5" cy="-17" r="2"/><circle cx="6" cy="-17" r="2"/><path d="M0-12L16-9L0-7Z" fill="#f77f00"/><rect x="-13" y="-39" width="26" height="13" fill="#222"/><rect x="-18" y="-28" width="36" height="4" fill="#222"/>'},
+  candy:  {n:'Baston şeker',e:'🍭',p:15, x:225,y:240, max:4, svg:'<path d="M-4 20V-8Q-4-20 6-20Q14-20 14-10" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M-4 20V-8Q-4-20 6-20Q14-20 14-10" fill="none" stroke="#c1121f" stroke-width="7" stroke-dasharray="5 6"/>'},
+  deer:   {n:'Geyik',     e:'🦌', p:70, x:318,y:362, max:1, svg:'<path d="M-10 8V24M10 8V24" stroke="#6b4226" stroke-width="5"/><ellipse cy="4" rx="19" ry="12" fill="#a0673d"/><circle cx="-16" cy="-12" r="11" fill="#a0673d"/><path d="M-20-22L-27-36M-24-30L-32-31M-12-22L-6-36M-9-30L-1-31" stroke="#6b4226" stroke-width="3" fill="none"/><circle cx="-24" cy="-9" r="4" fill="#e63946"/><circle cx="-14" cy="-15" r="2"/>'},
+  candle: {n:'Mum',       e:'🕯️', p:20, x:105,y:235, max:3, svg:'<rect x="-6" y="-8" width="12" height="28" rx="2" fill="#fff1d6"/><path class="tw" d="M0-26Q10-14 0-9Q-10-14 0-26Z" fill="#ffb703"/>'}
 };
 const DRESS = {
   skin: ['Ten',   ['#ffdcc0','#efc09a','#c68a62','#8d5a3b']],
   hair: ['Saç',   ['#2b1b17','#6b3f23','#c98a2b','#b5361f']],
   style:['Model', ['Uzun','Topuz','Kısa']],
   top:  ['Kazak', ['#c1121f','#2a6f4e','#fff1d6','#7b4bd1','#ff7eb6']],
-  skirt:['Etek',  ['#14213d','#c1121f','#222222','#f4b400']],
-  hat:  ['Başlık',['Yok','Noel','Bere','Boynuz','Taç']]
+  skirt:['Etek',  ['#14213d','#c1121f','#222222','#f4b400']]
 };
-
-let S = {coins:60, placed:[{k:'tree',x:270,y:285}], dress:{skin:'#ffdcc0',hair:'#6b3f23',style:'Uzun',top:'#c1121f',skirt:'#14213d',hat:'Yok'}};
-try { S = Object.assign(S, JSON.parse(localStorage.getItem('yilbasiEvi2')) || {}); } catch(e) {}
-const save = () => { try { localStorage.setItem('yilbasiEvi2', JSON.stringify(S)); } catch(e) {} };
+// Parayla alınanlar: [ad, fiyat]. İlk seçenek bedava.
+const SHOP = {
+  dress: ['👗 Elbiseler',  [['Kazak-etek',0],['Kırmızı',100],['Noel Anne',140],['Zümrüt',170],['Prenses',220],['Altın Gece',280]]],
+  hat:   ['🎅 Başlıklar',  [['Yok',0],['Noel',40],['Bere',40],['Boynuz',60],['Taç',130]]],
+  shoes: ['👠 Ayakkabılar',[['Terlik',0],['Bot',40],['Topuklu',70],['Pırıltılı',110]]],
+  acc:   ['💍 Aksesuar',   [['Hiçbiri',0],['Atkı',40],['Gözlük',50],['Kolye',80],['Kanat',160]]]
+};
+let S = {coins:40, owned:[], placed:[{k:'tree',x:270,y:285}], dress:{skin:'#ffdcc0',hair:'#6b3f23',style:'Uzun',top:'#c1121f',skirt:'#14213d',hat:'Yok',dress:'Kazak-etek',shoes:'Terlik',acc:'Hiçbiri'}};
+try { S = Object.assign(S, JSON.parse(localStorage.getItem('yilbasiEvi3')) || {}); } catch(e) {}
+const save = () => { try { localStorage.setItem('yilbasiEvi3', JSON.stringify(S)); } catch(e) {} };
 
 let tab = 'decor', toastT;
 const toast = m => { $('toast').textContent = m; $('toast').className = 'on'; clearTimeout(toastT); toastT = setTimeout(()=>$('toast').className='', 1800); };
 const count = k => S.placed.filter(p => p.k === k).length;
-const score = () => S.placed.length + (S.dress.hat !== 'Yok' ? 1 : 0);
-const GOAL = 12;
-
+const GOAL = 20;
+const decorCount = () => S.placed.filter(p => p.k !== 'tree').length;
+const kinds = Object.keys(ITEMS).filter(k => k !== 'tree');
+const goals = () => [
+  [`${GOAL} süs koy (${Math.min(decorCount(),GOAL)}/${GOAL})`, Math.min(decorCount(),GOAL)/GOAL],
+  [`Her süsten en az bir tane (${kinds.filter(count).length}/${kinds.length})`, kinds.filter(count).length/kinds.length],
+  ['Bir elbise giy', +(S.dress.dress !== 'Kazak-etek')],
+  ['Bir başlık tak', +(S.dress.hat !== 'Yok')],
+  ['Yeni ayakkabı giy', +(S.dress.shoes !== 'Terlik')]
+];
+const ready = () => goals().every(g => g[1] >= 1);
+const percent = () => Math.floor(goals().reduce((a,g) => a+g[1], 0) / goals().length * 100);
 function girl() {
   const d = S.dress;
   const back = d.style==='Uzun' ? `<path d="M-30-62Q-38-5-26 10H26Q38-5 30-62Z" fill="${d.hair}"/>` : d.style==='Topuz' ? `<circle cy="-90" r="15" fill="${d.hair}"/>` : '';
@@ -147,20 +163,36 @@ function girl() {
     'Boynuz':'<path d="M-14-76L-24-102M-20-90L-33-95M14-76L24-102M20-90L33-95" stroke="#6b4226" stroke-width="5" fill="none" stroke-linecap="round"/>',
     'Taç':'<path d="M-20-74L-24-96L-10-85L0-100L10-85L24-96L20-74Z" fill="#ffd166"/>'
   };
-  return `<g transform="translate(150 285)">${back}
-    <path d="M-13 38V86M13 38V86" stroke="${d.skin}" stroke-width="11" stroke-linecap="round"/>
-    <path d="M-22 88H-8M8 88H22" stroke="#4a2c2a" stroke-width="10" stroke-linecap="round"/>
-    <path d="M-22-14L-36 28M22-14L36 28" stroke="${d.top}" stroke-width="12" stroke-linecap="round"/>
-    <circle cx="-37" cy="33" r="6" fill="${d.skin}"/><circle cx="37" cy="33" r="6" fill="${d.skin}"/>
-    <path d="M-18 14H18L33 52H-33Z" fill="${d.skirt}"/>
+  const DR = {'Kırmızı':['#d00000','#fff'],'Noel Anne':['#c1121f','#fff'],'Zümrüt':['#0f7b5f','#ffd166'],'Prenses':['#6fb7ff','#fff'],'Altın Gece':['#e0a100','#fff3b0']}[d.dress];
+  const sleeve = DR ? DR[0] : d.top;
+  const wide = d.dress==='Prenses' || d.dress==='Altın Gece';
+  const outfit = DR ? `<path d="M-17-27H17L20 2L${wide?'50 80H-50':'36 56H-36'}L-20 2Z" fill="${DR[0]}"/>
+    <path d="M-20 2H20" stroke="${DR[1]}" stroke-width="6"/>
+    <path d="M${wide?'-50 80H50':'-36 56H36'}" stroke="${DR[1]}" stroke-width="${d.dress==='Noel Anne'?11:4}" stroke-linecap="round"/>
+    ${d.dress==='Altın Gece'||d.dress==='Prenses' ? [[-14,24],[12,36],[-26,56],[24,60],[2,66],[-4,14]].map(([x,y])=>`<circle class="tw" cx="${x}" cy="${y}" r="2.5" fill="#fff"/>`).join('') : ''}`
+  : `<path d="M-18 14H18L33 52H-33Z" fill="${d.skirt}"/>
     <rect x="-23" y="-27" width="46" height="46" rx="14" fill="${d.top}"/>
-    <path d="M-23-2L-12-9L0-2L12-9L23-2" stroke="#fff9" stroke-width="3" fill="none"/>
+    <path d="M-23-2L-12-9L0-2L12-9L23-2" stroke="#fff9" stroke-width="3" fill="none"/>`;
+  const shoe = {'Terlik':'<path d="M-22 88H-8M8 88H22" stroke="#4a2c2a" stroke-width="10" stroke-linecap="round"/>',
+    'Bot':'<path d="M-13 72V88H-23M13 72V88H23" stroke="#6b4226" stroke-width="14" stroke-linecap="round" fill="none"/>',
+    'Topuklu':'<path d="M-22 87H-10M10 87H22M-10 87V95M10 87V95" stroke="#d00000" stroke-width="7" stroke-linecap="round"/>',
+    'Pırıltılı':'<path d="M-22 88H-8M8 88H22" stroke="#ffd166" stroke-width="10" stroke-linecap="round"/><circle class="tw" cx="-16" cy="86" r="2.5" fill="#fff"/><circle class="tw" cx="16" cy="86" r="2.5" fill="#fff"/>'}[d.shoes];
+  const wings = d.acc==='Kanat' ? '<path d="M-15-8Q-75-55-62 5Q-70 35-15 12ZM15-8Q75-55 62 5Q70 35 15 12Z" fill="#e8f4ff" opacity=".85"/>' : '';
+  const extra = {'Atkı':'<path d="M-18-25Q0-14 18-25M10-20L15 8" stroke="#2a6f4e" stroke-width="9" stroke-linecap="round" fill="none"/>',
+    'Gözlük':'<g fill="none" stroke="#333" stroke-width="2"><circle cx="-10" cy="-48" r="8"/><circle cx="10" cy="-48" r="8"/><path d="M-2-48H2"/></g>',
+    'Kolye':'<path d="M-12-24Q0-6 12-24" stroke="#ffd166" stroke-width="2.5" fill="none"/><path d="M0-17L5-11L0-5L-5-11Z" fill="#ff4d8d"/>'}[d.acc] || '';
+  return `<g transform="translate(150 285)">${wings}${back}
+    <path d="M-13 38V86M13 38V86" stroke="${d.skin}" stroke-width="11" stroke-linecap="round"/>
+    ${shoe}
+    <path d="M-22-14L-36 28M22-14L36 28" stroke="${sleeve}" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="-37" cy="33" r="6" fill="${d.skin}"/><circle cx="37" cy="33" r="6" fill="${d.skin}"/>
+    ${outfit}
     <circle cy="-50" r="27" fill="${d.skin}"/>
     <path d="M-28-48Q-32-82 0-80T28-48Q14-70-2-68Q-14-52-28-48Z" fill="${d.hair}"/>
     <circle cx="-10" cy="-48" r="3.5" fill="#222"/><circle cx="10" cy="-48" r="3.5" fill="#222"/>
     <circle cx="-17" cy="-39" r="4.5" fill="#ff6b8a66"/><circle cx="17" cy="-39" r="4.5" fill="#ff6b8a66"/>
     <path d="M-7-37Q0-31 7-37" stroke="#8a2d3b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-    ${hats[d.hat]}</g>`;
+    ${extra}${hats[d.hat]}</g>`;
 }
 
 function drawRoom() {
@@ -203,7 +235,7 @@ function drawRoom() {
     ${girl()}
     ${list.filter(([p])=>p.k!=='tree').map(a=>itemSvg(...a)).join('')}`;
   $('coins').textContent = S.coins;
-  $('score').textContent = Math.min(score(),GOAL) + '/' + GOAL;
+  $('score').textContent = percent() + '%';
 }
 
 // Sürükle bırak; alttaki panele bırakılan süs kaldırılır (parası geri verilir)
@@ -242,23 +274,31 @@ function drawPanel() {
     P.innerHTML = '<div class="hint">Dokun ekle, odada sürükle. Aşağı bırakırsan kaldırılır.</div><div class="grid">' +
       Object.entries(ITEMS).filter(([k])=>k!=='tree').map(([k,v])=>`<button data-buy="${k}"><b>${v.e}</b>${v.n}<br>${count(k)>=v.max?'✓ tamam':'🪙 '+v.p}</button>`).join('') + '</div>';
   } else if (tab==='dress') {
-    P.innerHTML = Object.entries(DRESS).map(([k,[n,opts]])=>`<div class="row"><i>${n}</i>${opts.map(o=>
+    P.innerHTML = Object.entries(SHOP).map(([k,[n,opts]])=>`<div class="hint">${n}</div><div class="grid" style="margin-bottom:10px">${opts.map(([v,price])=>{
+      const have = !price || S.owned.includes(k+v);
+      return `<button class="${S.dress[k]===v?'on':''}" data-s="${k}" data-v="${v}">${v}<br>${S.dress[k]===v?'✓ üstünde':have?'giy':'🪙 '+price}</button>`; }).join('')}</div>`).join('') +
+    Object.entries(DRESS).map(([k,[n,opts]])=>`<div class="row"><i>${n}</i>${opts.map(o=>
       o[0]==='#' ? `<button class="dot ${S.dress[k]===o?'on':''}" style="background:${o}" data-d="${k}" data-v="${o}" aria-label="${n}"></button>`
-                 : `<button class="${S.dress[k]===o?'wear':''}" style="padding:6px 10px;font-size:13px;${S.dress[k]===o?'background:#c1121f':''}" data-d="${k}" data-v="${o}">${o}</button>`).join('')}</div>`).join('');
-  } else if (tab==='games') {
+                 : `<button style="padding:6px 10px;font-size:13px;${S.dress[k]===o?'background:#c1121f':''}" data-d="${k}" data-v="${o}">${o}</button>`).join('')}</div>`).join('');  } else if (tab==='games') {
     P.innerHTML = '<div class="hint">Oyna, para kazan, evini süsle!</div><div class="games"><button data-g="catch">🎁 Hediye Yakalama</button><button data-g="pizza">🍕 Pizza Dükkânı</button><button data-g="bake">🍪 Kurabiye</button><button data-g="cocoa">☕ Sıcak Çikolata</button><button data-g="memory">🃏 Hafıza Kartları</button></div>';
   } else {
-    const ok = score() >= GOAL;
-    P.innerHTML = `<div class="hint">${ok?'Ev hazır! Yeni yıla girme zamanı.':`Sürpriz için ${GOAL-score()} süs daha gerekli. (Şapka da sayılır.)`}</div><button class="wide" data-g="party" ${ok?'':'style="opacity:.4"'}>🎆 Yeni yıla gir</button>`;
-  }
+    P.innerHTML = `<button class="wide" data-g="party" ${ready()?'':'style="opacity:.4"'}>🎆 Yeni yıla gir</button>` +
+      goals().map(([t,v])=>`<div class="hint">${v>=1?'✅':'⬜'} ${t}</div>`).join('');  }
 }
 const refresh = () => { save(); drawRoom(); drawPanel(); };
 
 document.querySelector('nav').addEventListener('click', e => { if (e.target.dataset.t) { tab = e.target.dataset.t; drawPanel(); } });
 $('panel').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  const {buy,d,v,g} = b.dataset;
-  if (buy) {
+  const {buy,d,s,v,g} = b.dataset;
+  if (s) {
+    const price = SHOP[s][1].find(o => o[0] === v)[1], y = $('panel').scrollTop;
+    if (price && !S.owned.includes(s+v)) {
+      if (S.coins < price) return toast(`Paran yetmiyor (${price} 🪙), oyun oyna!`);
+      S.coins -= price; S.owned.push(s+v); toast('Güle güle giy! 💕');
+    }
+    S.dress[s] = v; refresh(); $('panel').scrollTop = y;
+  } else if (buy) {
     const it = ITEMS[buy];
     if (count(buy) >= it.max) return toast('Bundan yeterince var');
     if (S.coins < it.p) return toast('Paran yetmiyor, oyun oyna!');
@@ -272,7 +312,7 @@ $('panel').addEventListener('click', e => {
   else if (g==='pizza') openGame(pizza);
   else if (g==='cocoa') openGame(cocoa);
   else if (g==='memory') openGame(memory);
-  else if (g==='party') score() >= GOAL ? startParty() : toast('Evi biraz daha süsle');
+  else if (g==='party') ready() ? startParty() : toast('Listede eksikler var');
 });
 
 // ───── Hediye yakalama ─────
