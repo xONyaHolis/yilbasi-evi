@@ -112,7 +112,7 @@ const ITEMS = {
   star:   {n:'Yıldız',    e:'⭐', p:40, x:270,y:110, max:1, svg:'<path d="M0-18L5-6H18L8 3L12 16L0 8L-12 16L-8 3L-18-6H-5Z" fill="#ffd166"/>'},
   red:    {n:'Kırmızı top',e:'🔴',p:10,  x:258,y:200, max:6, svg:'<rect x="-3" y="-12" width="6" height="5" fill="#ddd"/><circle r="9" fill="#e63946"/><circle cx="-3" cy="-3" r="2.5" fill="#fff8"/>'},
   gold:   {n:'Altın top', e:'🟡', p:10,  x:288,y:265, max:6, svg:'<rect x="-3" y="-12" width="6" height="5" fill="#ddd"/><circle r="9" fill="#f4b400"/><circle cx="-3" cy="-3" r="2.5" fill="#fff8"/>'},
-  lights: {n:'Işıklar',   e:'💡', p:45, x:180,y:35,  max:2, svg:'<path d="M-90 0Q0 34 90 0" fill="none" stroke="#222" stroke-width="2"/>'+[-70,-35,0,35,70].map((x,i)=>`<circle class="tw" style="animation-delay:${i*.25}s" cx="${x}" cy="${i==2?21:Math.abs(x)==35?18:12}" r="6" fill="${['#ff595e','#ffd166','#6ee7a8','#5ec8ff','#ff9ee5'][i]}"/>`).join('')},
+  lights: {n:'Işıklar',   e:'💡', p:45, x:110,y:30,  max:2, svg:'<path d="M-90 0Q0 34 90 0" fill="none" stroke="#222" stroke-width="2"/>'+[-70,-35,0,35,70].map((x,i)=>`<circle class="tw" style="animation-delay:${i*.25}s" cx="${x}" cy="${i==2?21:Math.abs(x)==35?18:12}" r="6" fill="${['#ff595e','#ffd166','#6ee7a8','#5ec8ff','#ff9ee5'][i]}"/>`).join('')},
   sock:   {n:'Çorap',     e:'🧦', p:20, x:75, y:215, max:3, svg:'<path d="M-8-22H10V6Q10 22-6 22Q-20 22-18 10L-8 4Z" fill="#c1121f"/><rect x="-10" y="-26" width="22" height="9" rx="3" fill="#fff"/>'},
   wreath: {n:'Çelenk',    e:'🎀', p:35, x:180,y:110, max:1, svg:'<circle r="24" fill="none" stroke="#2a6f4e" stroke-width="13"/><path d="M0 20L-15 36V16ZM0 20L15 36V16Z" fill="#c1121f"/>'},
   gift:   {n:'Hediye',    e:'🎁', p:25, x:230,y:365, max:5, svg:'<rect x="-18" y="-14" width="36" height="30" rx="3" fill="#7b4bd1"/><rect x="-4" y="-14" width="8" height="30" fill="#ffd166"/><rect x="-21" y="-19" width="42" height="9" rx="2" fill="#9a6cf0"/><path d="M0-19Q-18-38-4-20ZM0-19Q18-38 4-20Z" stroke="#ffd166" stroke-width="3" fill="none"/>'},
@@ -231,6 +231,7 @@ function drawRoom() {
     <rect x="28" y="196" width="105" height="12" fill="#f3e5cf"/><rect x="38" y="208" width="85" height="92" fill="#9c4a2f"/>
     <path d="M55 300V250Q80 222 106 250V300Z" fill="#2b1b17"/><path class="tw" d="M80 258Q100 285 86 297H72Q62 282 80 258Z" fill="#f77f00"/>
     <ellipse cx="160" cy="368" rx="95" ry="22" fill="#e8d5b5"/>
+    ${[['foto1.jpg',188],['foto2.jpg',274]].map(([f,x])=>`<rect x="${x}" y="2" width="76" height="90" rx="4" fill="#d9a441"/><rect x="${x+4}" y="6" width="68" height="82" fill="#fff8ee"/><image href="${f}" x="${x+7}" y="9" width="62" height="76" preserveAspectRatio="xMidYMid slice"/>`).join('')}
     ${list.filter(([p])=>p.k==='tree').map(a=>itemSvg(...a)).join('')}
     ${girl()}
     ${list.filter(([p])=>p.k!=='tree').map(a=>itemSvg(...a)).join('')}`;
