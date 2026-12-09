@@ -42,6 +42,25 @@ canvas{touch-action:none;max-width:100%}
 #fw{position:absolute;inset:0;width:100%;height:100%}
 .cookie{width:190px;height:190px;border-radius:50%;background:#c98a4b;position:relative;box-shadow:inset 0 -8px #a86d34}
 .cookie span{position:absolute;font-size:28px;transform:translate(-50%,-50%)}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.games button{background:#2a6f4e;font-size:14px;margin:0}
+.games button:first-child{grid-column:1/-1}
+#mBody{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;max-width:360px}
+.pizza{width:210px;height:210px;border-radius:50%;background:#f2c14e;border:16px solid #c98a4b;position:relative}
+.pizza span{position:absolute;font-size:24px;transform:translate(-50%,-50%)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.keys button{font-size:30px}
+.bar{position:relative;width:100%;height:26px;border-radius:13px;background:#ffffff26;overflow:hidden}
+.bar i,.bar u{position:absolute;top:0;bottom:0}
+.bar i{left:60%;width:22%;background:#6ee7a8}
+.bar u{left:0;width:7px;background:#fff}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+.cards button{aspect-ratio:3/4;font-size:32px;padding:0;background:#c1121f}
+.cards button.open{background:#fff8ee}
+.cup{position:relative;width:140px;height:210px;border:7px solid #fff;border-top:0;border-radius:0 0 34px 34px;overflow:hidden}
+.cup i{position:absolute;left:0;right:0;bottom:0;height:0;background:#7b4a2d}
+.cup u{position:absolute;left:0;right:0;border-top:4px dashed #ffd166}
+.big{width:100%;background:#c1121f;font-size:20px;padding:18px;touch-action:none}
 </style>
 </head>
 <body>
@@ -67,6 +86,11 @@ canvas{touch-action:none;max-width:100%}
   <button id="bQuit">Kapat</button>
 </div>
 
+<div class="overlay" id="mg">
+  <b id="mInfo"></b>
+  <div id="mBody"></div>
+  <button id="mQuit">Kapat</button>
+</div>
 <div class="overlay" id="party">
   <canvas id="fw"></canvas>
   <div id="letter"></div>
@@ -146,7 +170,26 @@ function drawRoom() {
   const box = $('stage').getBoundingClientRect(), r = box.width / box.height || .9;
   const W = Math.max(360, 400*r), H = Math.max(400, 360/r);
   $('room').setAttribute('viewBox', `${(360-W)/2} ${(400-H)*.7} ${W} ${H}`);
-  $('room').innerHTML = `<style>.tw{animation:tw 1.2s infinite alternate}@keyframes tw{to{opacity:.25}}.fl{animation:fl 6s linear infinite}@keyframes fl{to{transform:translateY(100px)}}</style>
+  $('room').innerHTML = `<style>.tw{animation:tw 1.2s infinite alternate}@keyframes tw{to{opacity:.25}}.fl{animation:fl 6s linear infinite}@keyframes fl{to{transform:translateY(100px)}}.games{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.games button{background:#2a6f4e;font-size:14px;margin:0}
+.games button:first-child{grid-column:1/-1}
+#mBody{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;max-width:360px}
+.pizza{width:210px;height:210px;border-radius:50%;background:#f2c14e;border:16px solid #c98a4b;position:relative}
+.pizza span{position:absolute;font-size:24px;transform:translate(-50%,-50%)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.keys button{font-size:30px}
+.bar{position:relative;width:100%;height:26px;border-radius:13px;background:#ffffff26;overflow:hidden}
+.bar i,.bar u{position:absolute;top:0;bottom:0}
+.bar i{left:60%;width:22%;background:#6ee7a8}
+.bar u{left:0;width:7px;background:#fff}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+.cards button{aspect-ratio:3/4;font-size:32px;padding:0;background:#c1121f}
+.cards button.open{background:#fff8ee}
+.cup{position:relative;width:140px;height:210px;border:7px solid #fff;border-top:0;border-radius:0 0 34px 34px;overflow:hidden}
+.cup i{position:absolute;left:0;right:0;bottom:0;height:0;background:#7b4a2d}
+.cup u{position:absolute;left:0;right:0;border-top:4px dashed #ffd166}
+.big{width:100%;background:#c1121f;font-size:20px;padding:18px;touch-action:none}
+</style>
     <rect x="-1000" y="-1000" width="2360" height="1300" fill="#8e3b46"/>
     ${Array.from({length:40},(_,i)=>`<rect x="${(i-15)*42}" y="-1000" width="14" height="1300" fill="#ffffff0d"/>`).join('')}
     <rect x="-1000" y="300" width="2360" height="1000" fill="#a9714b"/><path d="M-1000 330H1360M-1000 365H1360M-1000 400H1360M-1000 435H1360" stroke="#8c5a38" stroke-width="2"/>
@@ -203,7 +246,7 @@ function drawPanel() {
       o[0]==='#' ? `<button class="dot ${S.dress[k]===o?'on':''}" style="background:${o}" data-d="${k}" data-v="${o}" aria-label="${n}"></button>`
                  : `<button class="${S.dress[k]===o?'wear':''}" style="padding:6px 10px;font-size:13px;${S.dress[k]===o?'background:#c1121f':''}" data-d="${k}" data-v="${o}">${o}</button>`).join('')}</div>`).join('');
   } else if (tab==='games') {
-    P.innerHTML = '<div class="hint">Oyna, para kazan, evini süsle!</div><button class="wide" data-g="catch">🎁 Hediye Yakalama</button><button class="wide" data-g="bake">🍪 Kurabiye Süsleme</button>';
+    P.innerHTML = '<div class="hint">Oyna, para kazan, evini süsle!</div><div class="games"><button data-g="catch">🎁 Hediye Yakalama</button><button data-g="pizza">🍕 Pizza Dükkânı</button><button data-g="bake">🍪 Kurabiye</button><button data-g="cocoa">☕ Sıcak Çikolata</button><button data-g="memory">🃏 Hafıza Kartları</button></div>';
   } else {
     const ok = score() >= GOAL;
     P.innerHTML = `<div class="hint">${ok?'Ev hazır! Yeni yıla girme zamanı.':`Sürpriz için ${GOAL-score()} süs daha gerekli. (Şapka da sayılır.)`}</div><button class="wide" data-g="party" ${ok?'':'style="opacity:.4"'}>🎆 Yeni yıla gir</button>`;
@@ -226,6 +269,9 @@ $('panel').addEventListener('click', e => {
     const y = $('panel').scrollTop; S.dress[d] = v; refresh(); $('panel').scrollTop = y;
   } else if (g==='catch') startCatch();
   else if (g==='bake') startBake();
+  else if (g==='pizza') openGame(pizza);
+  else if (g==='cocoa') openGame(cocoa);
+  else if (g==='memory') openGame(memory);
   else if (g==='party') score() >= GOAL ? startParty() : toast('Evi biraz daha süsle');
 });
 
@@ -286,6 +332,98 @@ $('bBtns').addEventListener('click', e => {
 });
 $('bQuit').onclick = () => { B = null; $('bake').className = 'overlay'; };
 
+// ───── Ek mini oyunlar (ortak pencere) ─────
+let M = null;
+function openGame(start) { $('mg').className = 'overlay on'; M = {round:1, earned:0}; start(); }
+$('mQuit').onclick = () => { M = null; $('mg').className = 'overlay'; };
+const pay = n => { S.coins += n; M.earned += n; refresh(); toast(`+${n} 🪙`); };
+const later = (fn, ms) => { const me = M; setTimeout(() => { if (M === me) fn(); }, ms); };
+const finish = () => { $('mInfo').textContent = `Bitti! Toplam ${M.earned} para 🪙`; $('mBody').innerHTML = '<div style="font-size:80px">🎉</div>'; };
+
+// Pizza: müşterinin istediklerini koy, sonra tam zamanında fırından çıkar
+const PIZZA = ['🍅','🧀','🍄','🫒','🌶️','🌽'];
+function pizza() {
+  const want = [...PIZZA].sort(() => Math.random()-.5).slice(0,3), have = new Set();
+  $('mInfo').textContent = `🍕 Müşteri ${M.round}/3`;
+  $('mBody').innerHTML = `<div style="font-size:18px">İstediği: <span style="font-size:28px">${want.join(' ')}</span></div><div class="pizza"></div><div class="keys">${PIZZA.map(t=>`<button>${t}</button>`).join('')}</div>`;
+  $('mBody').querySelector('.keys').onclick = e => {
+    const t = e.target.textContent;
+    if (e.target.tagName !== 'BUTTON' || have.size === 3 || have.has(t)) return;
+    if (!want.includes(t)) return toast('Onu istemedi 🙈');
+    have.add(t);
+    const pz = $('mBody').querySelector('.pizza');
+    for (let i=0;i<5;i++) { const a = i*1.256 + have.size*.45, d = 25 + have.size*17; pz.insertAdjacentHTML('beforeend', `<span style="left:${89+d*Math.cos(a)}px;top:${89+d*Math.sin(a)}px">${t}</span>`); }
+    if (have.size === 3) later(oven, 600);
+  };
+}
+function oven() {
+  $('mInfo').textContent = '🔥 Fırında! Yeşilde çıkar';
+  $('mBody').innerHTML = '<div style="font-size:110px">🍕</div><div class="bar"><i></i><u></u></div><button class="big">Fırından çıkar</button>';
+  const me = M, mark = $('mBody').querySelector('u'), t0 = performance.now();
+  let x = 0, done = false;
+  (function move(t) {
+    if (M !== me || done) return;
+    x = Math.max(0, ((t || t0) - t0) / 28 % 200); if (x > 100) x = 200 - x;
+    mark.style.left = x*.98 + '%';
+    requestAnimationFrame(move);
+  })();
+  $('mBody').querySelector('.big').onclick = () => {
+    if (done) return; done = true;
+    const good = x >= 58 && x <= 84;
+    $('mInfo').textContent = good ? 'Nefis pişti! 😋' : x < 58 ? 'Biraz çiğ kaldı 😅' : 'Biraz yandı 🥲';
+    pay(good ? 20 : 7);
+    later(() => { if (M.round === 3) return finish(); M.round++; pizza(); }, 1400);
+  };
+}
+
+// Hafıza kartları
+function memory() {
+  const faces = ['🎄','🎁','⛄','🦌','🎅','🍪','🔔','❄️'];
+  const deck = [...faces, ...faces].sort(() => Math.random()-.5);
+  let open = [], found = 0, moves = 0;
+  $('mInfo').textContent = '🃏 Eşleri bul';
+  $('mBody').innerHTML = `<div class="cards">${deck.map((_,i)=>`<button data-c="${i}"></button>`).join('')}</div>`;
+  $('mBody').firstChild.onclick = e => {
+    const b = e.target.closest('button');
+    if (!b || open.length === 2 || b.className) return;
+    b.className = 'open'; b.textContent = deck[b.dataset.c]; open.push(b);
+    if (open.length < 2) return;
+    moves++;
+    if (open[0].textContent !== open[1].textContent) return later(() => { open.forEach(c => { c.className = ''; c.textContent = ''; }); open = []; }, 700);
+    open = [];
+    if (++found === 8) { pay(Math.max(15, 60 - (moves-8)*3)); $('mInfo').textContent = `Hepsini ${moves} hamlede buldun! 🎉`; }
+  };
+}
+
+// Sıcak çikolata: basılı tut, çizgide bırak
+function cocoa() {
+  const goal = 40 + Math.random()*45;
+  let level = 0, holding = false, done = false;
+  $('mInfo').textContent = `☕ Bardak ${M.round}/3: basılı tut, çizgide bırak`;
+  $('mBody').innerHTML = `<div class="cup"><i></i><u style="bottom:${goal}%"></u></div><button class="big">Doldur</button>`;
+  const fill = $('mBody').querySelector('i'), btn = $('mBody').querySelector('.big'), me = M;
+  const stop = () => {
+    if (!holding || done) return;
+    holding = false; done = true;
+    const off = Math.abs(level - goal);
+    $('mInfo').textContent = off < 4 ? 'Tam kıvamında! ☕✨' : off < 12 ? 'Güzel oldu 😊' : level > goal ? 'Fazla kaçtı 🙈' : 'Az oldu 😅';
+    pay(off < 4 ? 20 : off < 12 ? 10 : 4);
+    later(() => { if (M.round === 3) return finish(); M.round++; cocoa(); }, 1400);
+  };
+  btn.oncontextmenu = e => e.preventDefault();
+  btn.onpointerdown = e => {
+    if (holding || done) return;
+    holding = true; btn.setPointerCapture(e.pointerId);
+    let last = performance.now();
+    (function pour(t) {
+      if (M !== me || !holding) return;
+      if (t) { level = Math.min(100, level + (t-last)*.045); last = t; fill.style.height = level + '%'; }
+      if (level >= 100) return stop();
+      requestAnimationFrame(pour);
+    })();
+  };
+  btn.onpointerup = btn.onpointercancel = stop;
+}
 // ───── Final ─────
 let fwOn = false;
 function startParty() {
