@@ -1,6 +1,6 @@
 // Önce internetten al, yoksa önbellekten aç (güncellemeler gecikmesin)
-const CACHE = 'yilbasi-evi-1';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg'];
+const CACHE = 'yilbasi-evi-2';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'foto1.jpg', 'foto2.jpg'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))));
 self.addEventListener('fetch', e => {
   e.respondWith(
