@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Yılbaşı Evi</title>
+<meta name="theme-color" content="#14213d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;background:#14213d;color:#fff;font-family:system-ui,sans-serif;overflow:hidden}
+#app{max-width:460px;height:100dvh;margin:auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;font-weight:700}
+header span{background:#ffffff1f;border-radius:20px;padding:5px 12px;font-size:14px}
+#stage{flex:1;min-height:0;display:flex;justify-content:center}
+#room{width:100%;height:100%;touch-action:none}
+nav{display:flex;gap:6px;padding:6px 10px}
+button{font:inherit;color:#fff;border:0;border-radius:14px;background:#ffffff1f;padding:10px;font-weight:700}
+nav button{flex:1;font-size:14px}
+nav button.on{background:#c1121f}
+#panel{height:150px;overflow-y:auto;padding:4px 10px 10px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.grid button{font-size:12px;padding:6px 2px;line-height:1.3}
+.grid button b{display:block;font-size:24px}
+.grid button.on{outline:2px solid #ffd166}
+.row{display:flex;gap:9px;align-items:center;margin-bottom:9px;flex-wrap:wrap}
+.row i{width:62px;font-style:normal;font-size:13px}
+.dot{width:30px;height:30px;border-radius:50%;padding:0;border:2px solid #ffffff55}
+.dot.on{border-color:#ffd166;transform:scale(1.15)}
+.hint{font-size:13px;opacity:.8;margin-bottom:8px;text-align:center}
+.wide{width:100%;margin-bottom:8px;background:#2a6f4e}
+.overlay{position:fixed;inset:0;background:#0b1126f2;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;z-index:5}
+.overlay.on{display:flex}
+canvas{touch-action:none;max-width:100%}
+#toast{position:fixed;left:50%;top:52px;transform:translateX(-50%);background:#fff;color:#14213d;border-radius:20px;padding:8px 16px;font-weight:700;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:9;white-space:nowrap}
+#toast.on{opacity:1}
+#letter{position:relative;background:#fff8ee;color:#3a1c1c;border-radius:18px;padding:22px;max-width:340px;white-space:pre-line;line-height:1.6;font-size:17px}
+#fw{position:absolute;inset:0;width:100%;height:100%}
+.cookie{width:190px;height:190px;border-radius:50%;background:#c98a4b;position:relative;box-shadow:inset 0 -8px #a86d34}
+.cookie span{position:absolute;font-size:28px;transform:translate(-50%,-50%)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><span>🪙 <b id="coins"></b></span><span>🎄 Yılbaşı Evi</span><span>✨ <b id="score"></b></span></header>
+  <div id="stage"><svg id="room" viewBox="0 0 360 400" preserveAspectRatio="xMidYMid meet"></svg></div>
+  <nav><button data-t="decor">Süsle</button><button data-t="dress">Giydir</button><button data-t="games">Oyunlar</button><button data-t="final">Gece yarısı</button></nav>
+  <div id="panel"></div>
+</div>
+
+<div class="overlay" id="catch">
+  <div><b id="cInfo"></b></div>
+  <canvas id="cv" width="320" height="440"></canvas>
+  <div class="hint">Sepeti parmağınla kaydır. Kömürden kaç!</div>
+  <button id="cQuit">Kapat</button>
+</div>
+
+<div class="overlay" id="bake">
+  <b id="bInfo"></b>
+  <div id="bOrder" style="font-size:30px"></div>
+  <div class="cookie" id="cookie"></div>
+  <div class="row" id="bBtns"></div>
+  <button id="bQuit">Kapat</button>
+</div>
+
+<div class="overlay" id="party">
+  <canvas id="fw"></canvas>
+  <div id="letter"></div>
+  <button id="pQuit" style="position:relative">Eve dön</button>
+</div>
+<div id="toast"></div>
+
+<script>
+// ───── BURAYI DEĞİŞTİR: finalde açılan mektup ─────
+const MESAJ = `Canım,
+
+Bu yıl en güzel hediyem sendin.
+Yeni yılda da evimiz böyle ışıl ışıl,
+kalbimiz sıcacık olsun.
+
+Mutlu yıllar! ❤️`;
+// ──────────────────────────────────────────────────
+
+const $ = id => document.getElementById(id);
+
+const ITEMS = {
+  tree:   {n:'Ağaç',      e:'🎄', p:0,  x:270,y:285, max:1, svg:'<rect x="-9" y="55" width="18" height="22" fill="#6b4226"/><path d="M0-95L38-40H22L50 5H32L62 58H-62L-32 5H-50L-22-40H-38Z" fill="#2a6f4e"/>'},
+  star:   {n:'Yıldız',    e:'⭐', p:20, x:270,y:190, max:1, svg:'<path d="M0-18L5-6H18L8 3L12 16L0 8L-12 16L-8 3L-18-6H-5Z" fill="#ffd166"/>'},
+  red:    {n:'Kırmızı top',e:'🔴',p:5,  x:255,y:255, max:6, svg:'<rect x="-3" y="-12" width="6" height="5" fill="#ddd"/><circle r="9" fill="#e63946"/><circle cx="-3" cy="-3" r="2.5" fill="#fff8"/>'},
+  gold:   {n:'Altın top', e:'🟡', p:5,  x:290,y:300, max:6, svg:'<rect x="-3" y="-12" width="6" height="5" fill="#ddd"/><circle r="9" fill="#f4b400"/><circle cx="-3" cy="-3" r="2.5" fill="#fff8"/>'},
+  lights: {n:'Işıklar',   e:'💡', p:25, x:180,y:35,  max:2, svg:'<path d="M-90 0Q0 34 90 0" fill="none" stroke="#222" stroke-width="2"/>'+[-70,-35,0,35,70].map((x,i)=>`<circle class="tw" style="animation-delay:${i*.25}s" cx="${x}" cy="${i==2?21:Math.abs(x)==35?18:12}" r="6" fill="${['#ff595e','#ffd166','#6ee7a8','#5ec8ff','#ff9ee5'][i]}"/>`).join('')},
+  sock:   {n:'Çorap',     e:'🧦', p:10, x:75, y:215, max:3, svg:'<path d="M-8-22H10V6Q10 22-6 22Q-20 22-18 10L-8 4Z" fill="#c1121f"/><rect x="-10" y="-26" width="22" height="9" rx="3" fill="#fff"/>'},
+  wreath: {n:'Çelenk',    e:'🎀', p:15, x:180,y:110, max:1, svg:'<circle r="24" fill="none" stroke="#2a6f4e" stroke-width="13"/><path d="M0 20L-15 36V16ZM0 20L15 36V16Z" fill="#c1121f"/>'},
+  gift:   {n:'Hediye',    e:'🎁', p:10, x:230,y:365, max:5, svg:'<rect x="-18" y="-14" width="36" height="30" rx="3" fill="#7b4bd1"/><rect x="-4" y="-14" width="8" height="30" fill="#ffd166"/><rect x="-21" y="-19" width="42" height="9" rx="2" fill="#9a6cf0"/><path d="M0-19Q-18-38-4-20ZM0-19Q18-38 4-20Z" stroke="#ffd166" stroke-width="3" fill="none"/>'},
+  snow:   {n:'Kardan adam',e:'⛄',p:30, x:45, y:335, max:1, svg:'<circle cy="18" r="23" fill="#fff"/><circle cy="-13" r="16" fill="#fff"/><circle cx="-5" cy="-17" r="2"/><circle cx="6" cy="-17" r="2"/><path d="M0-12L16-9L0-7Z" fill="#f77f00"/><rect x="-13" y="-39" width="26" height="13" fill="#222"/><rect x="-18" y="-28" width="36" height="4" fill="#222"/>'},
+  candle: {n:'Mum',       e:'🕯️', p:10, x:105,y:235, max:3, svg:'<rect x="-6" y="-8" width="12" height="28" rx="2" fill="#fff1d6"/><path class="tw" d="M0-26Q10-14 0-9Q-10-14 0-26Z" fill="#ffb703"/>'}
+};
+const DRESS = {
+  skin: ['Ten',   ['#ffdcc0','#efc09a','#c68a62','#8d5a3b']],
+  hair: ['Saç',   ['#2b1b17','#6b3f23','#c98a2b','#b5361f']],
+  style:['Model', ['Uzun','Topuz','Kısa']],
+  top:  ['Kazak', ['#c1121f','#2a6f4e','#fff1d6','#7b4bd1','#ff7eb6']],
+  skirt:['Etek',  ['#14213d','#c1121f','#222222','#f4b400']],
+  hat:  ['Başlık',['Yok','Noel','Bere','Boynuz','Taç']]
+};
+
+let S = {coins:60, placed:[{k:'tree',x:270,y:285}], dress:{skin:'#ffdcc0',hair:'#6b3f23',style:'Uzun',top:'#c1121f',skirt:'#14213d',hat:'Yok'}};
+try { S = Object.assign(S, JSON.parse(localStorage.getItem('yilbasiEvi')) || {}); } catch(e) {}
+const save = () => { try { localStorage.setItem('yilbasiEvi', JSON.stringify(S)); } catch(e) {} };
+
+let tab = 'decor', toastT;
+const toast = m => { $('toast').textContent = m; $('toast').className = 'on'; clearTimeout(toastT); toastT = setTimeout(()=>$('toast').className='', 1800); };
+const count = k => S.placed.filter(p => p.k === k).length;
+const score = () => S.placed.length + (S.dress.hat !== 'Yok' ? 1 : 0);
+const GOAL = 12;
+
+function girl() {
+  const d = S.dress;
+  const back = d.style==='Uzun' ? `<path d="M-30-62Q-38-5-26 10H26Q38-5 30-62Z" fill="${d.hair}"/>` : d.style==='Topuz' ? `<circle cy="-90" r="15" fill="${d.hair}"/>` : '';
+  const hats = {
+    'Yok':'', 'Noel':'<path d="M-29-68Q-8-112 34-88L28-66Z" fill="#c1121f"/><rect x="-31" y="-73" width="62" height="11" rx="5" fill="#fff"/><circle cx="35" cy="-86" r="7" fill="#fff"/>',
+    'Bere':'<path d="M-29-64Q-28-94 0-94T29-64Z" fill="#5ec8ff"/><circle cy="-96" r="8" fill="#fff"/>',
+    'Boynuz':'<path d="M-14-76L-24-102M-20-90L-33-95M14-76L24-102M20-90L33-95" stroke="#6b4226" stroke-width="5" fill="none" stroke-linecap="round"/>',
+    'Taç':'<path d="M-20-74L-24-96L-10-85L0-100L10-85L24-96L20-74Z" fill="#ffd166"/>'
+  };
+  return `<g transform="translate(150 285)">${back}
+    <path d="M-13 38V86M13 38V86" stroke="${d.skin}" stroke-width="11" stroke-linecap="round"/>
+    <path d="M-22 88H-8M8 88H22" stroke="#4a2c2a" stroke-width="10" stroke-linecap="round"/>
+    <path d="M-22-14L-36 28M22-14L36 28" stroke="${d.top}" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="-37" cy="33" r="6" fill="${d.skin}"/><circle cx="37" cy="33" r="6" fill="${d.skin}"/>
+    <path d="M-18 14H18L33 52H-33Z" fill="${d.skirt}"/>
+    <rect x="-23" y="-27" width="46" height="46" rx="14" fill="${d.top}"/>
+    <path d="M-23-2L-12-9L0-2L12-9L23-2" stroke="#fff9" stroke-width="3" fill="none"/>
+    <circle cy="-50" r="27" fill="${d.skin}"/>
+    <path d="M-28-48Q-32-82 0-80T28-48Q14-70-2-68Q-14-52-28-48Z" fill="${d.hair}"/>
+    <circle cx="-10" cy="-48" r="3.5" fill="#222"/><circle cx="10" cy="-48" r="3.5" fill="#222"/>
+    <circle cx="-17" cy="-39" r="4.5" fill="#ff6b8a66"/><circle cx="17" cy="-39" r="4.5" fill="#ff6b8a66"/>
+    <path d="M-7-37Q0-31 7-37" stroke="#8a2d3b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    ${hats[d.hat]}</g>`;
+}
+
+function drawRoom() {
+  const flakes = Array.from({length:14},(_,i)=>`<circle class="fl" style="animation-delay:-${i*.43}s" cx="${42+(i*37)%92}" cy="62" r="2" fill="#fff"/>`).join('');
+  const itemSvg = (p,i) => `<g data-i="${i}" transform="translate(${p.x} ${p.y})">${ITEMS[p.k].svg}<circle r="20" fill="transparent"/></g>`;
+  const list = S.placed.map((p,i)=>[p,i]);
+  $('room').innerHTML = `<style>.tw{animation:tw 1.2s infinite alternate}@keyframes tw{to{opacity:.25}}.fl{animation:fl 6s linear infinite}@keyframes fl{to{transform:translateY(100px)}}</style>
+    <rect width="360" height="300" fill="#8e3b46"/>
+    ${Array.from({length:9},(_,i)=>`<rect x="${i*42}" width="14" height="300" fill="#ffffff0d"/>`).join('')}
+    <rect y="300" width="360" height="100" fill="#a9714b"/><path d="M0 330H360M0 365H360" stroke="#8c5a38" stroke-width="2"/>
+    <rect x="35" y="55" width="105" height="110" rx="6" fill="#1b2a52" stroke="#f3e5cf" stroke-width="8"/>
+    <circle cx="112" cy="82" r="11" fill="#fdf0b5"/>${flakes}
+    <path d="M87 55V165M35 110H140" stroke="#f3e5cf" stroke-width="5"/>
+    <rect x="28" y="196" width="105" height="12" fill="#f3e5cf"/><rect x="38" y="208" width="85" height="92" fill="#9c4a2f"/>
+    <path d="M55 300V250Q80 222 106 250V300Z" fill="#2b1b17"/><path class="tw" d="M80 258Q100 285 86 297H72Q62 282 80 258Z" fill="#f77f00"/>
+    <ellipse cx="160" cy="368" rx="95" ry="22" fill="#e8d5b5"/>
+    ${list.filter(([p])=>p.k==='tree').map(a=>itemSvg(...a)).join('')}
+    ${girl()}
+    ${list.filter(([p])=>p.k!=='tree').map(a=>itemSvg(...a)).join('')}`;
+  $('coins').textContent = S.coins;
+  $('score').textContent = Math.min(score(),GOAL) + '/' + GOAL;
+}
+
+// Sürükle bırak; alttaki panele bırakılan süs kaldırılır (parası geri verilir)
+let drag = null;
+const toSvg = e => new DOMPoint(e.clientX, e.clientY).matrixTransform($('room').getScreenCTM().inverse());
+$('room').addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-i]'); if (!g) return;
+  const p = S.placed[g.dataset.i], q = toSvg(e);
+  drag = {p, i:g.dataset.i, dx:p.x-q.x, dy:p.y-q.y};
+  $('room').setPointerCapture(e.pointerId);
+});
+$('room').addEventListener('pointermove', e => {
+  if (!drag) return;
+  const q = toSvg(e);
+  drag.p.x = Math.max(0, Math.min(360, q.x+drag.dx));
+  drag.p.y = Math.max(0, Math.min(400, q.y+drag.dy));
+  const g = $('room').querySelector(`[data-i="${drag.i}"]`);
+  g.setAttribute('transform', `translate(${drag.p.x} ${drag.p.y})`);
+});
+const drop = e => {
+  if (!drag) return;
+  if (e.clientY > $('panel').getBoundingClientRect().top && drag.p.k !== 'tree') {
+    S.placed.splice(S.placed.indexOf(drag.p), 1);
+    S.coins += ITEMS[drag.p.k].p;
+    toast('Kaldırıldı, paran geri geldi');
+  }
+  drag = null; save(); drawRoom();
+};
+$('room').addEventListener('pointerup', drop);
+$('room').addEventListener('pointercancel', drop);
+
+function drawPanel() {
+  document.querySelectorAll('nav button').forEach(b => b.className = b.dataset.t===tab ? 'on' : '');
+  const P = $('panel');
+  if (tab==='decor') {
+    P.innerHTML = '<div class="hint">Dokun ekle, odada sürükle. Aşağı bırakırsan kaldırılır.</div><div class="grid">' +
+      Object.entries(ITEMS).filter(([k])=>k!=='tree').map(([k,v])=>`<button data-buy="${k}"><b>${v.e}</b>${v.n}<br>${count(k)>=v.max?'✓ tamam':'🪙 '+v.p}</button>`).join('') + '</div>';
+  } else if (tab==='dress') {
+    P.innerHTML = Object.entries(DRESS).map(([k,[n,opts]])=>`<div class="row"><i>${n}</i>${opts.map(o=>
+      o[0]==='#' ? `<button class="dot ${S.dress[k]===o?'on':''}" style="background:${o}" data-d="${k}" data-v="${o}" aria-label="${n}"></button>`
+                 : `<button class="${S.dress[k]===o?'wear':''}" style="padding:6px 10px;font-size:13px;${S.dress[k]===o?'background:#c1121f':''}" data-d="${k}" data-v="${o}">${o}</button>`).join('')}</div>`).join('');
+  } else if (tab==='games') {
+    P.innerHTML = '<div class="hint">Oyna, para kazan, evini süsle!</div><button class="wide" data-g="catch">🎁 Hediye Yakalama</button><button class="wide" data-g="bake">🍪 Kurabiye Süsleme</button>';
+  } else {
+    const ok = score() >= GOAL;
+    P.innerHTML = `<div class="hint">${ok?'Ev hazır! Yeni yıla girme zamanı.':`Sürpriz için ${GOAL-score()} süs daha gerekli. (Şapka da sayılır.)`}</div><button class="wide" data-g="party" ${ok?'':'style="opacity:.4"'}>🎆 Yeni yıla gir</button>`;
+  }
+}
+const refresh = () => { save(); drawRoom(); drawPanel(); };
+
+document.querySelector('nav').addEventListener('click', e => { if (e.target.dataset.t) { tab = e.target.dataset.t; drawPanel(); } });
+$('panel').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const {buy,d,v,g} = b.dataset;
+  if (buy) {
+    const it = ITEMS[buy];
+    if (count(buy) >= it.max) return toast('Bundan yeterince var');
+    if (S.coins < it.p) return toast('Paran yetmiyor, oyun oyna!');
+    const n = count(buy);
+    S.coins -= it.p; S.placed.push({k:buy, x:it.x + (n%2?-1:1)*Math.ceil(n/2)*26, y:it.y + (n%3)*8});
+    refresh();
+  } else if (d) {
+    const y = $('panel').scrollTop; S.dress[d] = v; refresh(); $('panel').scrollTop = y;
+  } else if (g==='catch') startCatch();
+  else if (g==='bake') startBake();
+  else if (g==='party') score() >= GOAL ? startParty() : toast('Evi biraz daha süsle');
+});
+
+// ───── Hediye yakalama ─────
+const cx = $('cv').getContext('2d');
+let C = null;
+function startCatch() {
+  $('catch').className = 'overlay on';
+  C = {x:160, drops:[], got:0, end:performance.now()+30000, next:0, last:performance.now()};
+  requestAnimationFrame(tick);
+}
+function tick(t) {
+  const g = C; if (!g || g.done) return;
+  const dt = Math.max(0, Math.min((t-g.last)/1000, .05)); g.last = t;
+  const left = Math.max(0, Math.ceil((g.end-t)/1000));
+  if (t > g.next) { g.next = t+550; g.drops.push({x:25+Math.random()*270, y:-20, v:130+Math.random()*100, bad:Math.random()<.2}); }
+  cx.clearRect(0,0,320,440); cx.textAlign='center'; cx.textBaseline='middle'; cx.font='30px system-ui'; cx.fillStyle='#fff';
+  g.drops = g.drops.filter(d => {
+    d.y += d.v*dt;
+    if (d.y > 385 && d.y < 420 && Math.abs(d.x-g.x) < 40) { g.got = Math.max(0, g.got + (d.bad?-3:1)); return false; }
+    cx.fillText(d.bad?'🪨':'🎁', d.x, d.y); return d.y < 460;
+  });
+  cx.font='46px system-ui'; cx.fillText('🧺', g.x, 405);
+  $('cInfo').textContent = `⏱ ${left}   🎁 ${g.got}`;
+  if (left) return requestAnimationFrame(tick);
+  g.done = true; const win = g.got*2; S.coins += win; refresh();
+  $('cInfo').textContent = `Süre bitti! ${win} para kazandın 🪙`;
+}
+const moveBasket = e => { if (!C) return; const r = $('cv').getBoundingClientRect(); C.x = Math.max(30, Math.min(290, (e.clientX-r.left)*320/r.width)); };
+$('cv').addEventListener('pointerdown', moveBasket);
+$('cv').addEventListener('pointermove', moveBasket);
+$('cQuit').onclick = () => { C = null; $('catch').className = 'overlay'; };
+
+// ───── Kurabiye süsleme: sipariş sırasını tekrarla ─────
+const TOPS = ['🍓','🍫','⭐','🍬'];
+let B = null;
+function startBake() { $('bake').className = 'overlay on'; B = {round:1, earned:0}; newOrder(); }
+function newOrder() {
+  B.order = Array.from({length:B.round+2}, () => TOPS[Math.random()*4|0]);
+  B.i = 0; B.show = true;
+  $('cookie').innerHTML = '';
+  $('bInfo').textContent = `Sipariş ${B.round}/3 — aklında tut!`;
+  $('bOrder').textContent = B.order.join(' ');
+  const me = B;
+  setTimeout(() => { if (B!==me) return; B.show = false; $('bOrder').textContent = '❔ '.repeat(B.order.length); $('bInfo').textContent = 'Aynı sırayla süsle'; }, 2500);
+}
+$('bBtns').innerHTML = TOPS.map(t => `<button style="font-size:28px">${t}</button>`).join('');
+$('bBtns').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !B || B.show || B.over) return;
+  if (b.textContent !== B.order[B.i]) { toast('Yanlış sıra, yeni sipariş'); return newOrder(); }
+  const a = B.i / B.order.length * Math.PI * 2;
+  $('cookie').insertAdjacentHTML('beforeend', `<span style="left:${95+58*Math.cos(a)}px;top:${95+58*Math.sin(a)}px">${b.textContent}</span>`);
+  if (++B.i < B.order.length) return;
+  const win = 10 + B.round*5; S.coins += win; B.earned += win; refresh(); toast(`Afiyet olsun! +${win} 🪙`);
+  if (B.round === 3) { B.over = true; $('bInfo').textContent = `Hepsi hazır! Toplam ${B.earned} para`; return; }
+  B.round++; B.show = true; const me = B; setTimeout(() => { if (B===me) newOrder(); }, 900);
+});
+$('bQuit').onclick = () => { B = null; $('bake').className = 'overlay'; };
+
+// ───── Final ─────
+let fwOn = false;
+function startParty() {
+  $('party').className = 'overlay on'; $('letter').textContent = MESAJ;
+  const c = $('fw'), g = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
+  let sparks = [], f = 0; fwOn = true;
+  (function loop() {
+    if (!fwOn) return;
+    if (f++ % 30 === 0) {
+      const x = Math.random()*c.width, y = Math.random()*c.height*.6, h = Math.random()*360;
+      for (let i=0;i<40;i++) { const a=i/40*6.283, s=1+Math.random()*2.5; sparks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,h,l:60}); }
+    }
+    g.clearRect(0,0,c.width,c.height);
+    sparks = sparks.filter(p => { p.x+=p.vx; p.y+=p.vy; p.vy+=.03; g.fillStyle=`hsla(${p.h},100%,65%,${p.l/60})`; g.fillRect(p.x,p.y,3,3); return --p.l > 0; });
+    requestAnimationFrame(loop);
+  })();
+}
+$('pQuit').onclick = () => { fwOn = false; $('party').className = 'overlay'; };
+
+refresh();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
